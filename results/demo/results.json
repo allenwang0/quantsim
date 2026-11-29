@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at": "2026-11-23T04:58:13Z",
-    "sha": "23bb9f8bfaa7a18931816627367049078cfaf3b9",
+    "generated_at": "2026-11-29T03:27:31Z",
+    "sha": "4257ab8c6e37867ba82f2cf2dadb4ce94808609b",
     "command": "quantsim report --prices tests/fixtures/synthetic_prices.csv --strategy sma momentum --out results/demo --card",
     "seed": 0,
     "data": {
