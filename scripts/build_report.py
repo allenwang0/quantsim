@@ -734,7 +734,8 @@ def evidence_rows(d, facts, code_sha, res_sha, bench_sha, tests_sha):
         line_of("src/quantsim/backtesting/engine.py", "commission_model=commission_model or"),
     )
     raw = line_of("src/quantsim/data/ingestion.py", "store raw (unadjusted) bars")
-    mix = line_of("src/quantsim/data/data_handler.py", 'open=float(row.get("open"')
+    mix = line_of("src/quantsim/data/data_handler.py", 'open=float(row.get("adj_open"')
+    split_test = line_of("tests/test_bar_adjustment.py", "def test_close_stays_inside_its_own_high_low_range_after_a_split")
     results_rel = "results/demo/results.json"
     t = d["tests"]
     return [
@@ -822,10 +823,10 @@ def evidence_rows(d, facts, code_sha, res_sha, bench_sha, tests_sha):
         ),
         (
             "E12",
-            "Bars stored unadjusted; bar events mix raw open with adjusted close",
-            f"ingestion.py:{raw}; data_handler.py:{mix}",
-            blob("src/quantsim/data/data_handler.py", code_sha, mix),
-            "Verified (code)",
+            "Bars stored unadjusted; bar events carry split-adjusted open, high, low and close",
+            f"ingestion.py:{raw}; data_handler.py:{mix}; test_bar_adjustment.py:{split_test}",
+            blob("tests/test_bar_adjustment.py", code_sha, split_test),
+            "Verified (test)",
         ),
     ]
 
@@ -1427,8 +1428,9 @@ def build_page(results, bench, tests, facts, shas):
                 "Unadjusted bars.",
                 Raw(
                     f"Real prices are stored unadjusted with split and dividend factors applied when "
-                    f"read; the event engine's bar events carry the raw open but the adjusted close, so "
-                    f"on real data a split day can show a false gap. Synthetic data has no adjustments."
+                    f"read, and every price on a bar event uses the same split-adjusted scale (tested). "
+                    f"Dividend adjustments are added to the close only, so on real data an ex-dividend "
+                    f"day's open, high and low are not dividend-adjusted. Synthetic data has no adjustments."
                     f"{R('E12')}"
                 ),
             ),
