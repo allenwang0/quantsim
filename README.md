@@ -1,17 +1,20 @@
 # quantsim
 
-A Python backtesting framework for daily stock prices with two engines: an event-driven one that models orders and fills, and a fast vectorized one for testing many parameter settings. It is built to make two mistakes hard: trading on prices you could not have known yet, and overfitting to the past.
+A Python backtester for daily stock prices with two engines that agree: an event-driven one that models orders and fills, and a vectorized one for sweeping parameters. It is built to make lookahead and overfitting hard to commit by accident.
 
-![Backtest report: Sharpe intervals include zero](docs/img/report.png)
+**[Read the report →](https://allenwang0.github.io/quantsim/)** measurements, methodology and limits, built from committed results.
 
-The [report](https://allenwang0.github.io/quantsim/) is a control: on synthetic prices the checks correctly find no edge.
+![quantsim's own HTML backtest report on synthetic data](docs/img/report.png)
 
 ## Highlights
 
-- **Two independent engines that agree:** a parity test requires matching trade counts and returns within 0.5 percentage points.
-- **Vectorized engine** (Numba): 8.8x faster than event-driven on one asset over 10 years (0.11 s vs 0.98 s); 502x at 50 assets, since its time stays flat. One laptop run (Apple M5 Pro).
-- **No lookahead by default:** signals fill at the next day's open; the report measures what same-day fills would change.
-- **Overfitting checks:** walk-forward testing, a bootstrap Sharpe interval, and a deflated Sharpe check that discounts for how many variants were tried.
+<!-- results:start -->
+- **Two engines that agree:** equal trade counts and total returns within 0.5 pp in the parity test.
+- **Vectorized engine 460× faster:** 0.10 s vs 45.5 s for 50 assets × 10 years (median of 5 runs, synthetic data, one strategy, Apple M5 Pro).
+- **No lookahead:** orders fill at the next bar's open; same-bar fills would move the demo's return by +1.3 pp.
+- **Overfitting checks:** walk-forward, bootstrap Sharpe intervals and a deflated Sharpe that discounts for 28 trials (0.00 on synthetic data: no edge certified).
+- **Costs on by default:** 0.1% commission + 0.1% slippage per trade.
+<!-- results:end -->
 
 ## Run it
 
@@ -25,13 +28,14 @@ open reports/demo/index.html
 
 ## How it works
 
-- Event-driven engine: each bar goes to the strategy; its signals become orders that fill at the next open, with slippage and commission.
-- Vectorized engine: a signal sets the target position at each close; a Numba loop trades it at the next bar.
-- Walk-forward testing picks parameters on a training window and scores them on the next, unseen one.
-- Real prices come from yfinance and are cached locally; paper trading runs through Alpaca.
+- Event-driven: each bar goes to the strategy; its signal becomes an order that fills at the next open with slippage and commission.
+- Vectorized: a signal function sets the target position at each close; a Numba loop trades it at the next bar.
+- Walk-forward picks parameters on a training window and scores them only on the next unseen window.
+- Prices come from yfinance, cached locally; paper trading runs through Alpaca.
 
 ## Limitations
 
-- Daily bars only; no options backtesting.
-- yfinance data is unofficial, and the default stock list is today's large caps, so long backtests carry survivorship bias.
-- Paper trading by default; live trading needs two explicit opt-ins. Not financial advice.
+- Published numbers come from seeded synthetic prices, one machine and one strategy.
+- Bars are stored unadjusted; event-engine bars carry the raw open but the adjusted close.
+- Daily bars only, no options. The default stock list is today's large caps (survivorship bias).
+- Paper trading by default; live trading needs two opt-ins. Not financial advice.
