@@ -171,9 +171,10 @@ class HistoricalDataHandler(DataHandler):
             event = BarEvent(
                 timestamp=session.to_pydatetime(),
                 asset_id=asset_id,
-                open=float(row.get("open", row.get("adj_open", 0))),
-                high=float(row.get("high", row.get("adj_high", 0))),
-                low=float(row.get("low", row.get("adj_low", 0))),
+                # Same scale as close: split-adjusted when factors exist, raw otherwise.
+                open=float(row.get("adj_open", row.get("open", 0))),
+                high=float(row.get("adj_high", row.get("high", 0))),
+                low=float(row.get("adj_low", row.get("low", 0))),
                 close=float(row.get("adj_close", row.get("close", 0))),
                 volume=int(row.get("volume", 0)),
                 adj_close=float(row.get("adj_close", row.get("close", 0))),
