@@ -735,7 +735,10 @@ def evidence_rows(d, facts, code_sha, res_sha, bench_sha, tests_sha):
     )
     raw = line_of("src/quantsim/data/ingestion.py", "store raw (unadjusted) bars")
     mix = line_of("src/quantsim/data/data_handler.py", 'open=float(row.get("adj_open"')
-    split_test = line_of("tests/test_bar_adjustment.py", "def test_close_stays_inside_its_own_high_low_range_after_a_split")
+    split_test = line_of(
+        "tests/test_bar_adjustment.py",
+        "def test_close_stays_inside_its_own_high_low_range_after_a_split",
+    )
     results_rel = "results/demo/results.json"
     t = d["tests"]
     return [
